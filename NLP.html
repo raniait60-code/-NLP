@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f97316">
+  <meta name="description" content="كاشف الأخبار: أداة تحلّل النصوص الإخبارية العربية وتكشف المؤشرات اللغوية التي تستحق التحقق.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <title>كاشف الأخبار | تحقّق قبل أن تصدّق</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --bg-soft: #fff7ef;
+      --panel: #ffffff;
+      --panel-2: #fffaf5;
+      --border: #f1dfcf;
+      --text: #1f2430;
+      --muted: #6b7280;
+      --accent: #f97316;
+      --accent-dark: #ea580c;
+      --accent-soft: #fff1e3;
+      --good: #16a34a;
+      --warn: #d97706;
+      --bad: #dc2626;
+      --track: #f3e8dd;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; min-width: 320px; color: var(--text);
+      background:
+        radial-gradient(ellipse at 90% 0%, rgba(249, 115, 22, .10), transparent 32rem),
+        radial-gradient(ellipse at 0% 35%, rgba(251, 146, 60, .08), transparent 26rem),
+        var(--bg);
+      font-family: Tahoma, "Segoe UI", Arial, sans-serif; line-height: 1.7;
+    }
+    button, textarea { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+
+    .topbar { height: 72px; display: flex; align-items: center; border-bottom: 1px solid var(--border); background: rgba(255, 255, 255, .85); backdrop-filter: blur(14px); position: sticky; top: 0; z-index: 20; }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 21px; font-weight: 800; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; color: #fff; background: linear-gradient(145deg, #fb923c, #ea580c); box-shadow: 0 7px 22px rgba(249, 115, 22, .28); }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .nav-links { display: flex; gap: 28px; color: var(--muted); font-size: 14px; }
+    .nav-links a:hover { color: var(--accent-dark); }
+
+    .hero { padding: 60px 0 10px; text-align: center; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-dark); border: 1px solid rgba(249, 115, 22, .3); background: var(--accent-soft); border-radius: 99px; padding: 5px 13px; font-size: 12px; font-weight: 700; }
+    .eyebrow i { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 10px var(--accent); }
+    h1 { margin: 18px 0 8px; font-size: clamp(32px, 5vw, 52px); line-height: 1.25; letter-spacing: -1px; }
+    h1 em { color: var(--accent); font-style: normal; }
+    .hero-copy { max-width: 700px; margin: 0 auto; color: var(--muted); font-size: 16px; }
+
+    .card { border: 1px solid var(--border); border-radius: 19px; background: var(--panel); box-shadow: 0 14px 40px rgba(234, 88, 12, .07); padding: 22px; }
+    .card h2 { margin: 0 0 4px; font-size: 16px; }
+    .card .sub { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
+    .input-card { margin-top: 30px; text-align: start; padding: 25px; }
+    .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .secure-label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .secure-label svg { width: 14px; height: 14px; color: var(--accent); }
+    .textarea-wrap { position: relative; margin-top: 16px; }
+    textarea { display: block; width: 100%; min-height: 190px; resize: vertical; padding: 17px 18px 38px; color: var(--text); background: var(--panel-2); border: 1px solid var(--border); border-radius: 13px; outline: none; font-size: 14.5px; line-height: 1.9; transition: border-color .2s, box-shadow .2s; }
+    textarea::placeholder { color: #a8a29e; }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(249, 115, 22, .14); }
+    .char-count { position: absolute; bottom: 10px; left: 13px; color: #a8a29e; font-size: 11px; direction: ltr; }
+    .sample-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 13px 0 18px; }
+    .sample-row > span { color: var(--muted); font-size: 12px; }
+    .sample { border: 1px solid var(--border); border-radius: 99px; padding: 5px 12px; color: #57534e; background: #fff; font-size: 12px; cursor: pointer; transition: .2s; }
+    .sample:hover { border-color: var(--accent); color: var(--accent-dark); background: var(--accent-soft); }
+    .actions { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; }
+    .analyze { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 47px; padding: 0 22px; border: 0; border-radius: 11px; color: #fff; background: linear-gradient(135deg, #fb923c, #ea580c); font-weight: 800; cursor: pointer; box-shadow: 0 8px 22px rgba(234, 88, 12, .28); transition: transform .2s, filter .2s; }
+    .analyze:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .analyze:disabled { opacity: .7; cursor: wait; transform: none; }
+    .analyze svg { width: 17px; height: 17px; }
+    .action-hint { color: var(--muted); font-size: 12px; }
+    .error { color: var(--bad); font-size: 12px; min-height: 18px; margin-top: 10px; }
+
+    .pipe { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+    .pipe li { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--border); background: #fff; color: #9a8f86; font-size: 11.5px; transition: .25s; }
+    .pipe li b { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: var(--track); font-size: 10px; }
+    .pipe li.active { color: var(--accent-dark); border-color: var(--accent); background: var(--accent-soft); }
+    .pipe li.done { color: #fff; border-color: var(--accent); background: var(--accent); }
+    .pipe li.done b { background: rgba(255, 255, 255, .28); }
+
+    #results { margin-top: 26px; padding-bottom: 20px; }
+    .grid { display: grid; gap: 16px; margin-bottom: 16px; }
+    .grid.two { grid-template-columns: 1fr 1fr; }
+    .grid.wide-left { grid-template-columns: 1.15fr .85fr; }
+
+    .score-row { display: flex; align-items: end; justify-content: space-between; gap: 10px; }
+    .score-label { color: var(--muted); font-size: 12px; }
+    .score-value { font-size: 52px; font-weight: 800; line-height: 1.05; letter-spacing: -1.5px; color: var(--accent-dark); }
+    .score-value small { color: var(--muted); font-size: 15px; font-weight: 500; letter-spacing: 0; }
+    .verdict { padding: 6px 12px; border-radius: 99px; color: var(--warn); background: #fef3c7; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .verdict.low { color: var(--good); background: #dcfce7; }
+    .verdict.high { color: var(--bad); background: #fee2e2; }
+    .meter { height: 8px; margin: 14px 0 7px; overflow: hidden; border-radius: 99px; background: var(--track); }
+    .meter-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #22c55e, #f97316, #dc2626); transition: width .6s ease; }
+    .meter-caption { display: flex; justify-content: space-between; color: #a8a29e; font-size: 10.5px; }
+    .summary { margin: 16px 0 10px; color: #3f3f46; font-size: 13.5px; }
+    .reliab { display: inline-block; padding: 3px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-dark); font-size: 11.5px; }
+    .result-note { margin: 14px 0 0; padding: 10px 12px; border: 1px solid #fed7aa; border-radius: 10px; color: #9a3412; background: #fff7ed; font-size: 11.5px; }
+
+    .radar-box { display: grid; place-items: center; }
+    .radar-box svg { width: 100%; max-width: 330px; height: auto; }
+    .rg { fill: none; stroke: #f1dfcf; }
+    .ra { stroke: #f1dfcf; }
+    .rp { fill: rgba(249, 115, 22, .22); stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+    .rl { fill: #44403c; font-size: 11px; font-family: inherit; }
+    .rv { fill: var(--accent-dark); font-size: 10px; font-weight: 700; font-family: inherit; }
+
+    mark { --c: #f97316; color: inherit; background: color-mix(in srgb, var(--c) 16%, transparent); box-shadow: inset 0 -2px 0 var(--c); border-radius: 4px; padding: 1px 2px; cursor: help; }
+    .m-urgency { --c: #d97706; } .m-share { --c: #ea580c; } .m-sensational { --c: #dc2626; }
+    .m-certainty { --c: #7c3aed; } .m-vague { --c: #2563eb; } .m-emotion { --c: #db2777; }
+    .m-conspiracy { --c: #0891b2; } .m-hedge { --c: #16a34a; } .m-source { --c: #16a34a; }
+    .hl { white-space: pre-wrap; background: var(--panel-2); border: 1px solid var(--border); border-radius: 13px; padding: 16px 18px; font-size: 14.5px; line-height: 2.1; max-height: 340px; overflow: auto; }
+    .ent { border-bottom: 1px dotted #78716c; }
+    .legend { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .chip { --c: #78716c; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); background: #fff; color: #44403c; font-size: 11.5px; cursor: pointer; }
+    .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+    .chip[aria-pressed="false"] { opacity: .45; text-decoration: line-through; }
+    .chip em { font-style: normal; color: var(--muted); }
+    .hl.off-urgency .m-urgency, .hl.off-share .m-share, .hl.off-sensational .m-sensational, .hl.off-certainty .m-certainty,
+    .hl.off-vague .m-vague, .hl.off-emotion .m-emotion, .hl.off-conspiracy .m-conspiracy, .hl.off-hedge .m-hedge, .hl.off-source .m-source { background: none; box-shadow: none; }
+
+    .list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+    .list li { font-size: 12.5px; color: #3f3f46; }
+    .sent-bar { height: 5px; margin-top: 6px; border-radius: 99px; background: var(--track); overflow: hidden; }
+    .sent-bar span { display: block; height: 100%; background: linear-gradient(90deg, #fb923c, #dc2626); }
+    .bars { display: grid; gap: 12px; }
+    .bar-row .top { display: flex; justify-content: space-between; font-size: 12px; color: #3f3f46; margin-bottom: 4px; }
+    .bar-row .track { height: 7px; border-radius: 99px; background: var(--track); overflow: hidden; }
+    .bar-row .fill { height: 100%; border-radius: inherit; background: var(--accent); }
+    .bar-row.good .fill { background: var(--good); }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 10px; background: var(--accent-soft); border: 1px solid #fed7aa; color: #7c2d12; font-size: 12px; }
+    .tag small { color: var(--muted); font-size: 10.5px; }
+    .tag.org { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .tag.place { background: #fefce8; border-color: #fde68a; color: #854d0e; }
+    .h3 { margin: 14px 0 8px; font-size: 12px; font-weight: 700; color: #292524; }
+    .h3:first-child { margin-top: 0; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .claim { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-2); }
+    .claim p { margin: 0 0 8px; font-size: 13px; color: #27272a; }
+    .claim ul { margin: 0; padding: 0 18px 0 0; color: var(--muted); font-size: 11.5px; }
+    .sug { display: grid; gap: 4px; }
+    .sug b { font-weight: 700; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat { padding: 10px 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border); }
+    .stat strong { display: block; font-size: 19px; line-height: 1.3; color: var(--accent-dark); }
+    .stat span { color: var(--muted); font-size: 11px; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .btn:hover { background: var(--accent-dark); }
+    .btn.ghost { border-color: var(--border); background: #fff; color: #44403c; }
+    .btn.ghost:hover { background: var(--accent-soft); }
+    details.card summary { cursor: pointer; font-weight: 800; font-size: 15px; }
+    details.card ol { margin: 14px 0 0; padding: 0 20px 0 0; display: grid; gap: 8px; font-size: 12.5px; color: #3f3f46; }
+    .code { direction: rtl; display: block; margin-top: 4px; padding: 7px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); color: #57534e; font-size: 11.5px; overflow-wrap: anywhere; }
+    .notice { margin-top: 6px; padding: 14px 17px; border: 1px solid #fed7aa; border-radius: 12px; color: #7c2d12; background: #fff7ed; font-size: 12px; }
+    .notice strong { color: #9a3412; }
+
+    .how { padding: 46px 0 40px; }
+    .section-heading { text-align: center; margin-bottom: 22px; }
+    .section-heading h2 { margin: 0; font-size: 24px; }
+    .section-heading p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .step { padding: 19px; border: 1px solid var(--border); border-radius: 14px; background: #fff; box-shadow: 0 8px 24px rgba(234, 88, 12, .05); }
+    .step-number { width: 30px; height: 30px; display: grid; place-items: center; margin-bottom: 11px; color: #fff; background: var(--accent); border-radius: 9px; font-size: 12px; font-weight: 800; }
+    .step h3 { margin: 0; font-size: 14px; }
+    .step p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    footer { border-top: 1px solid var(--border); background: var(--bg-soft); padding: 19px 0 25px; color: var(--muted); text-align: center; font-size: 12px; }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0; background: #1f2430; color: #fff; padding: 9px 18px; border-radius: 10px; font-size: 13px; transition: .3s; pointer-events: none; z-index: 40; }
+    .toast.show { opacity: 1; transform: translateX(-50%); }
+
+    /* ===== Design polish ===== */
+    body { font-family: "Tajawal", Tahoma, "Segoe UI", Arial, sans-serif; position: relative; }
+    body::before {
+      content: ""; position: absolute; inset: 0 0 auto 0; height: 560px; z-index: -1; pointer-events: none;
+      background-image: radial-gradient(rgba(249, 115, 22, .20) 1px, transparent 1.3px);
+      background-size: 22px 22px;
+      -webkit-mask-image: linear-gradient(to bottom, #000 10%, transparent);
+      mask-image: linear-gradient(to bottom, #000 10%, transparent);
+    }
+    .topbar { box-shadow: 0 6px 24px rgba(234, 88, 12, .06); }
+    .brand { font-size: 23px; letter-spacing: -.3px; }
+    .brand-mark { width: 42px; height: 42px; border-radius: 14px; }
+    .nav-links a { padding: 7px 14px; border-radius: 99px; font-weight: 500; transition: .2s; }
+    .nav-links a:hover { background: var(--accent-soft); }
+    .hero { padding-top: 64px; }
+    .eyebrow { padding: 6px 16px; font-size: 13px; }
+    h1 { font-size: clamp(34px, 6vw, 62px); font-weight: 800; line-height: 1.3; margin: 20px 0 14px; }
+    h1 em { color: var(--accent-dark); padding: 0 8px; border-radius: 6px; background: linear-gradient(transparent 62%, rgba(249, 115, 22, .24) 62%); }
+    .hero-copy { line-height: 2; font-size: 17px; }
+    .trust { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; list-style: none; margin: 20px 0 0; padding: 0; }
+    .trust li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 99px; background: #fff; border: 1px solid var(--border); color: #57534e; font-size: 12.5px; box-shadow: 0 4px 14px rgba(234, 88, 12, .06); }
+    .trust li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4.5 8.3 2.3 2.3 4.7-4.9' fill='none' stroke='white' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; }
+    .card { border-radius: 22px; transition: transform .25s, box-shadow .25s, border-color .25s; }
+    #results .card:hover { transform: translateY(-2px); box-shadow: 0 22px 50px rgba(234, 88, 12, .13); border-color: #f6cfae; }
+    .card h2 { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 800; }
+    .card h2::before { content: ""; width: 5px; height: 18px; border-radius: 4px; background: linear-gradient(var(--accent), var(--accent-dark)); }
+    .card-heading h2::before { height: 20px; }
+    .input-card { position: relative; overflow: hidden; border-color: #f6cfae; box-shadow: 0 26px 60px rgba(234, 88, 12, .14); }
+    .input-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: linear-gradient(90deg, #fdba74, #f97316, #ea580c); }
+    textarea { border-radius: 16px; border-width: 1.5px; }
+    .analyze { min-height: 52px; padding: 0 28px; font-size: 15.5px; border-radius: 14px; }
+    .analyze:hover { box-shadow: 0 12px 28px rgba(234, 88, 12, .36); }
+    .pipe li.done { box-shadow: 0 5px 14px rgba(249, 115, 22, .3); }
+    .score-card { background: linear-gradient(160deg, #fff, #fff6ed); }
+    .score-value { font-size: 60px; }
+    .verdict { font-size: 13px; padding: 7px 14px; }
+    .meter { height: 10px; }
+    .tag { border-radius: 99px; }
+    .stat { border-radius: 14px; transition: .2s; }
+    .stat:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .step { border-radius: 18px; transition: .25s; }
+    .step:hover { transform: translateY(-3px); box-shadow: 0 18px 38px rgba(234, 88, 12, .12); border-color: #f6cfae; }
+    .step-number { width: 36px; height: 36px; border-radius: 50%; font-size: 13px; background: linear-gradient(145deg, #fb923c, #ea580c); box-shadow: 0 6px 14px rgba(234, 88, 12, .3); }
+    .step h3 { font-size: 15px; }
+    .step p { font-size: 12.5px; line-height: 1.9; }
+    .section-heading h2 { font-size: 28px; font-weight: 800; }
+    .btn { border-radius: 99px; padding: 10px 18px; }
+    details.card summary { color: var(--accent-dark); }
+    footer { background: linear-gradient(180deg, #fff, #fff1e3); }
+
+    @media (max-width: 860px) {
+      .grid.two, .grid.wide-left { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 480px) {
+      .container { width: min(100% - 28px, 1120px); }
+      .topbar { height: 62px; }
+        .hero-copy { font-size: 14px; }
+      .input-card, .card { padding: 17px; }
+      .secure-label { font-size: 0; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .score-value { font-size: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="container nav" aria-label="التنقل الرئيسي">
+      <a class="brand" href="#" aria-label="كاشف الأخبار - الصفحة الرئيسية">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.2" stroke="currentColor" stroke-width="2"/><path d="m15.2 15.2 4.8 4.8M7.6 10.6l2 2 3.6-3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        كاشف الأخبار
+      </a>
+      <div class="nav-links">
+        <a href="#analyzer">حلّل نصًا</a>
+        <a href="#how">كيف يعمل؟</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <span class="eyebrow"><i aria-hidden="true"></i> تحقّق قبل أن تصدّق</span>
+      <h1>هل الخبر <em>موثوق؟</em> اكشف مؤشراته</h1>
+      <p class="hero-copy">ألصق نصًا إخباريًا عربيًا، وسيفحصه كاشف الأخبار: يطبّعه، ويجزّئه، ويستخرج كياناته وادعاءاته، ويرصد أنماط التهويل والاستعجال وغموض المصدر. النتيجة إرشادية وليست حكمًا على صحة الخبر.</p>
+
+      <ul class="trust" aria-label="مميزات الأداة">
+        <li>يعمل داخل متصفحك</li>
+        <li>لا يحفظ نصك</li>
+        <li>مجاني بالكامل</li>
+      </ul>
+
+      <section class="card input-card" id="analyzer" aria-labelledby="input-title">
+        <div class="card-heading">
+          <div>
+            <h2 id="input-title">نص الخبر</h2>
+            <p class="sub" style="margin:2px 0 0">انسخ الخبر كاملًا لتحصل على قراءة أدق (كلما زاد النص زادت موثوقية التحليل)</p>
+          </div>
+          <span class="secure-label">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            التحليل يتم داخل متصفحك
+          </span>
+        </div>
+        <div class="textarea-wrap">
+          <textarea id="newsText" maxlength="5000" aria-label="أدخل نص الخبر" placeholder="الصق نص الخبر هنا…"></textarea>
+          <span class="char-count" id="charCount">0 / 5000</span>
+        </div>
+        <div class="sample-row">
+          <span>جرّب مثالًا:</span>
+          <button type="button" class="sample" data-sample="viral">خبر منتشر مثير</button>
+          <button type="button" class="sample" data-sample="vague">مصادر غامضة</button>
+          <button type="button" class="sample" data-sample="neutral">خبر رسمي متوازن</button>
+          <button type="button" class="sample" id="clearButton">مسح النص</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="analyze" id="analyzeButton">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2"/><path d="m16 16 4 4M8 11h5m-2.5-2.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            اكشف المؤشرات
+          </button>
+          <span class="action-hint">لا نحتفظ بالنص ولا نرسله إلى أي خادم.</span>
+        </div>
+        <div class="error" id="errorMsg" role="alert"></div>
+      </section>
+
+      <ol class="pipe" id="pipe" aria-label="مراحل الفحص">
+        <li><b>1</b>تطبيع النص</li>
+        <li><b>2</b>تجزئة الكلمات والجمل</li>
+        <li><b>3</b>تجذيع خفيف</li>
+        <li><b>4</b>استخراج الكيانات</li>
+        <li><b>5</b>مطابقة الأنماط اللغوية</li>
+        <li><b>6</b>التقييم</li>
+      </ol>
+    </section>
+
+    <section class="container" id="results" hidden aria-live="polite">
+      <div class="grid two">
+        <section class="card score-card">
+          <h2>خلاصة القراءة</h2>
+          <p class="sub">مؤشر لغوي مركّب من ستة أبعاد</p>
+          <div class="score-row">
+            <div>
+              <div class="score-label">مؤشر الإشارات اللغوية</div>
+              <div class="score-value"><span id="scoreValue">0</span><small> / 100</small></div>
+            </div>
+            <span class="verdict" id="verdict">—</span>
+          </div>
+          <div class="meter" role="progressbar" aria-label="مستوى المؤشرات اللغوية" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="scoreMeter"><div class="meter-fill" id="meterFill"></div></div>
+          <div class="meter-caption"><span>إشارات أقل</span><span>إشارات أكثر</span></div>
+          <p class="summary" id="summaryText"></p>
+          <span class="reliab" id="reliab"></span>
+          <p class="result-note">هذا المؤشر لا يثبت كذب الخبر أو صحته؛ هو يرصد أنماطًا لغوية فقط. قد يكون الخبر الصحيح مكتوبًا بأسلوب مثير، وقد يكون المضلّل مكتوبًا بهدوء.</p>
+        </section>
+        <section class="card">
+          <h2>بصمة الأبعاد</h2>
+          <p class="sub">كل محور يقيس جانبًا من أسلوب الصياغة</p>
+          <div class="radar-box" id="radar"></div>
+        </section>
+      </div>
+
+      <section class="card" style="margin-bottom:16px">
+        <h2>النص بعد الفحص</h2>
+        <p class="sub">مرّر المؤشر فوق أي عبارة مظلّلة لمعرفة سبب رصدها. الأسطر المنقّطة تحت الكلمات هي كيانات (أشخاص وجهات وأماكن).</p>
+        <div class="legend" id="legend"></div>
+        <div class="hl" id="hl"></div>
+      </section>
+
+      <div class="grid two">
+        <section class="card">
+          <h2>أعلى الجمل إشارةً</h2>
+          <p class="sub">الجمل التي تجمّعت فيها أكثر الأنماط</p>
+          <ul class="list" id="topSentences"></ul>
+        </section>
+        <section class="card">
+          <h2>نبرة النص</h2>
+          <p class="sub">مقياس تقريبي مبني على معجم عاطفي</p>
+          <div class="bars" id="tone"></div>
+        </section>
+      </div>
+
+      <div class="grid two">
+        <section class="card">
+          <h2>الكلمات المفتاحية</h2>
+          <p class="sub">بعد حذف كلمات الوقف وتجذيع خفيف</p>
+          <div class="h3">أكثر الكلمات حضورًا</div>
+          <div class="tags" id="keywords"></div>
+          <div class="h3">عبارات متكرّرة</div>
+          <div class="tags" id="bigrams"></div>
+        </section>
+        <section class="card">
+          <h2>الكيانات المستخرجة</h2>
+          <p class="sub">من هو المصدر؟ وأين ومتى وكم؟</p>
+          <div class="h3">أشخاص ومناصب</div><div class="tags" id="entPeople"></div>
+          <div class="h3">جهات ومؤسسات</div><div class="tags" id="entOrgs"></div>
+          <div class="h3">أماكن</div><div class="tags" id="entPlaces"></div>
+          <div class="h3">أرقام وتواريخ</div><div class="tags" id="entNums"></div>
+        </section>
+      </div>
+
+      <section class="card" style="margin-bottom:16px">
+        <h2>ادعاءات تستحق التحقق</h2>
+        <p class="sub">الجمل التي تحمل معلومات قابلة للفحص، مع الأسئلة التي ينبغي طرحها عليها</p>
+        <div class="list" id="claims"></div>
+      </section>
+
+      <div class="grid two">
+        <section class="card">
+          <h2>اقتراحات لإعادة الصياغة</h2>
+          <p class="sub">كيف يمكن كتابة العبارات الملفتة بأسلوب أكثر حيادًا</p>
+          <ul class="list" id="rewrite"></ul>
+        </section>
+        <section class="card">
+          <h2>إحصاءات النص</h2>
+          <p class="sub">مقاييس أسلوبية سريعة</p>
+          <div class="stats" id="stats"></div>
+        </section>
+      </div>
+
+      <section class="card" style="margin-bottom:16px">
+        <h2>تحقّق من الخبر بنفسك</h2>
+        <p class="sub">بنينا استعلام بحث من أهم الكيانات والكلمات في النص. لا يُرسل شيء إلا عند ضغطك على أحد الروابط.</p>
+        <span class="code" id="queryBox"></span>
+        <div class="links" id="verifyLinks"></div>
+      </section>
+
+      <details class="card" style="margin-bottom:16px">
+        <summary>كيف قرأنا نصك؟ (خطوات الفحص)</summary>
+        <ol id="internals"></ol>
+      </details>
+
+      <div class="links" style="margin:0 0 14px">
+        <button type="button" class="btn" id="copyReport">نسخ التقرير</button>
+        <button type="button" class="btn ghost" id="newAnalysis">تحليل نص جديد</button>
+      </div>
+      <div class="notice"><strong>مهم:</strong> كاشف الأخبار نظام قواعد ومعاجم لغوية يعمل بالكامل في متصفحك؛ وليس نموذج تعلّم آلي مدرّبًا على أخبار موثقة، ولا يتحقق من الوقائع. استخدمه لتنبيه الانتباه ثم راجع المصادر المستقلة.</div>
+    </section>
+
+    <section class="how container" id="how">
+      <div class="section-heading">
+        <h2>كيف يعمل كاشف الأخبار؟</h2>
+        <p>خطوات مصمَّمة للنصوص العربية</p>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <span class="step-number">01</span>
+          <h3>فهم اللغة</h3>
+          <p>إزالة التشكيل والتطويل، توحيد الألف والياء والتاء المربوطة، تجزئة النص، وتجذيع خفيف يتجاوز السوابق واللواحق.</p>
+        </article>
+        <article class="step">
+          <span class="step-number">02</span>
+          <h3>استخراج المعنى</h3>
+          <p>التعرّف على الأشخاص والجهات والأماكن والأرقام والتواريخ، وكشف الكلمات المفتاحية والعبارات المتكررة والادعاءات القابلة للفحص.</p>
+        </article>
+        <article class="step">
+          <span class="step-number">03</span>
+          <h3>رصد الأسلوب</h3>
+          <p>مطابقة معاجم الاستعجال والتهويل والجزم وغموض المصدر والانفعال، وإظهار موضعها في النص مع طريقة لتحييدها.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="container">كاشف الأخبار · أداة تعليمية لتشجيع التفكير النقدي والتحقق من الأخبار</div></footer>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+  (function () {
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const clamp = (v, a, b) => Math.max(a === undefined ? 0 : a, Math.min(b === undefined ? 100 : b, v));
+
+    /* ============ 1) Normalization and tokenization ============ */
+    const DIAC = /[\u064B-\u0652\u0670\u0640]/g;
+    function norm(s) {
+      return s.replace(DIAC, "")
+        .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+        .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
+        .toLowerCase();
+    }
+    const WORD = "[\\u0621-\\u063A\\u0640-\\u064A\\u064B-\\u0652\\u0660-\\u0669\\u0670\\u0671\\u067E\\u0686\\u06A4\\u06AF\\u0698a-zA-Z0-9]";
+    const WORD_SPLIT = new RegExp("(" + WORD + "+)");
+
+    function tokenize(text) {
+      const parts = text.split(WORD_SPLIT);
+      const tokens = [];
+      let sent = 0, wi = 0;
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        if (p === "") continue;
+        if (i % 2 === 1) {
+          tokens.push({ t: p, word: true, n: norm(p), s: sent, wi: wi++ });
+        } else {
+          tokens.push({ t: p, word: false, s: sent });
+          if (/[.!?؟\n۔…]/.test(p)) {
+            const decimal = p === "." && /\d$/.test(norm(parts[i - 1] || "")) && /^\d/.test(norm(parts[i + 1] || ""));
+            if (!decimal) sent++;
+          }
+        }
+      }
+      return tokens;
+    }
+
+    const PRE = ["وال", "فال", "بال", "كال", "لل", "ال", "و", "ف", "ب", "ل", "ك", "س"];
+    const SUF = ["ها", "هم", "هن", "كم", "نا", "ات", "ون", "ين", "ان", "ه", "ك", "ي"];
+    function forms(n) {
+      const out = new Set([n]);
+      const add = (w) => { if (w.length >= 2) out.add(w); };
+      const bases = [n];
+      PRE.forEach((p) => {
+        if (n.startsWith(p) && n.length - p.length >= 2) {
+          const r = n.slice(p.length);
+          add(r); bases.push(r);
+          if (p.length === 1 && r.startsWith("ال") && r.length > 4) { add(r.slice(2)); bases.push(r.slice(2)); }
+        }
+      });
+      bases.forEach((b) => {
+        SUF.forEach((s) => {
+          if (b.endsWith(s) && b.length - s.length >= 3) {
+            const w = b.slice(0, -s.length);
+            add(w);
+            if (w.endsWith("ت")) add(w.slice(0, -1) + "ه");
+          }
+        });
+      });
+      return out;
+    }
+    const inSet = (F, set) => { for (const f of F) if (set.has(f)) return true; return false; };
+    const mkSet = (arr) => new Set(arr.map(norm));
+
+    function lightStem(n) {
+      let w = n;
+      for (const p of ["وال", "فال", "بال", "كال", "لل", "ال"]) {
+        if (w.startsWith(p) && w.length - p.length >= 3) { w = w.slice(p.length); break; }
+      }
+      for (const s of ["هما", "كما", "ها", "هم", "هن", "كم", "نا", "ات", "ون", "ين", "ان", "ه", "ي"]) {
+        if (w.endsWith(s) && w.length - s.length >= 3) { w = w.slice(0, -s.length); break; }
+      }
+      return w;
+    }
+
+    const STOP = mkSet(("في من على الى إلى عن ان أن إن انه أنه إنه انها أنها هذا هذه ذلك تلك التي الذي الذين كان كانت يكون تكون ما لا لم لن قد هو هي هم هن مع بعد قبل بين حتى او أو ثم كل كما لكن بل اذا إذا عند عندما هناك هنا تم يتم ايضا أيضا فقط جدا اي أي بان بأن بانه بأنه بانها بأنها عليه عليها منه منها فيه فيها له لها لهم به بها كي لان لأن ليس ليست حيث اذ إذ منذ خلال ضد نحو دون غير سوف اما أما هل وقد وان وأن وهو وهي ولا وما وفي ومن وعلى والى وإلى كذلك بعض نفس اكثر أكثر اقل أقل عدد قال وقال التي هذه هؤلاء اولئك").split(" "));
+
+    /* ============ 2) Lexicons (Arabic word lists used for matching) ============ */
+    const CATINFO = {
+      urgency:     { label: "استعجال",        tip: "ابدأ بالواقعة والمصدر بدل عبارات الاستعجال، واذكر وقت الحدث.", color: "#d97706" },
+      share:       { label: "دعوة للنشر",     tip: "احذف الدعوة للنشر؛ الخبر الموثوق لا يحتاج إلى ضغط للمشاركة.", color: "#ea580c" },
+      sensational: { label: "تهويل وإثارة",   tip: "استبدل لغة الإثارة بوصف محايد للحدث وأرقامه.", color: "#dc2626" },
+      certainty:   { label: "جزم مطلق",       tip: "خفّف الجزم: اذكر الدليل، أو استخدم «بحسب…» مع تسمية المصدر.", color: "#7c3aed" },
+      vague:       { label: "مصدر غامض",      tip: "سمِّ المصدر أو الجهة بالاسم، وأرفق رابطًا أو وثيقة.", color: "#2563eb" },
+      emotion:     { label: "ألفاظ انفعالية", tip: "قلّل الألفاظ الانفعالية واعرض الوقائع أولًا.", color: "#db2777" },
+      conspiracy:  { label: "نزعة تآمرية",    tip: "تجنّب الإيحاء بمخطط خفي ما لم يُدعَم بدليل موثّق.", color: "#0891b2" },
+      hedge:       { label: "لغة حذِرة",      tip: "", color: "#16a34a" },
+      source:      { label: "إسناد لمصدر",    tip: "", color: "#16a34a" }
+    };
+
+    const GROUPS = [
+      { cat: "urgency", sub: "", items: ["عاجل", "عاجلا", "فورا", "حالا", "قبل حذفه", "قبل ان يحذف", "قبل ان يتم حذفه", "قبل الحذف", "قبل فوات الاوان", "لا تفوت", "لا تفوتوا", "بسرعه", "على وجه السرعه", "في اللحظات الاخيره"] },
+      { cat: "share", sub: "", items: ["انشر", "انشروا", "انشره", "انشرها", "شاركوا", "شاركه", "شاركها", "شارك الخبر", "شارك المنشور", "ارسله", "ارسلها", "ارسلوا", "عمم", "عمموا", "وزعوا", "لكل من تعرف", "لكل اصدقائك", "ليصل للجميع"] },
+      { cat: "sensational", sub: "", items: ["لن تصدق", "لن تصدقوا", "صدمه", "صادم", "صادمه", "كارثه", "فضيحه", "فضيحه مدويه", "مروع", "مرعب", "خطير جدا", "يهز", "هزت", "زلزال", "قنبله", "تسريب", "تسريبات", "سر خطير", "الحقيقه المخفيه", "ما لا يريدونك", "يخفونه عنك", "انفجر", "ما حدث بعد", "السبب الصادم", "مفاجاه مدويه", "مدوي", "غير مسبوق", "يفضح", "فضح", "انهيار", "ينهار"] },
+      { cat: "certainty", sub: "", items: ["مؤكد", "اكيد", "حتما", "بلا شك", "بدون شك", "من دون شك", "حقيقه مطلقه", "الجميع", "كل الناس", "لا احد", "دائما", "ابدا", "مئه بالمئه", "لا جدال", "مضمون", "قطعا", "بالتاكيد", "بكل تاكيد", "ثبت يقينا", "اثبت", "جميع الخبراء", "كل الخبراء"] },
+      { cat: "vague", sub: "", items: ["مصادر مطلعه", "مصادر خاصه", "مصدر موثوق", "مصدر مقرب", "مصادر موثوقه", "مصادر تؤكد", "مصدر مطلع", "مصدر مجهول", "يقال", "قيل", "يتردد", "تفيد انباء", "تقول التقارير", "تقارير تؤكد", "علمنا", "كشف مصدر", "خبراء", "الخبراء", "علماء", "اطباء", "دراسه حديثه", "دراسه جديده", "شهود عيان", "تداول نشطاء", "تداولت مواقع", "نقلا عن مصادر", "حسب ما تردد", "كما يقولون", "يزعم", "رواد مواقع التواصل", "الناس يقولون", "الكل يتحدث", "اكد خبراء", "يؤكد خبراء"] },
+      { cat: "emotion", sub: "fear", items: ["خوف", "رعب", "ذعر", "فزع", "هلع", "هلاك", "دمار", "كارثي", "ينتظرنا", "اقتربت النهايه", "حذار", "انذار"] },
+      { cat: "emotion", sub: "anger", items: ["غضب", "ظلم", "خيانه", "خائن", "خونه", "عار", "حقير", "حقيره", "فاسد", "فاسدين", "مجرمين", "عملاء", "جشع", "لصوص", "وقاحه", "سخط", "انتقام"] },
+      { cat: "conspiracy", sub: "", items: ["مؤامره", "مؤامرات", "يخفون", "يخفي", "تعتيم", "اجنده", "اجندات", "خفايا", "كواليس", "وراء الكواليس", "الدوله العميقه", "النخبه", "يتحكمون", "الاعلام يخفي", "الاعلام لا يريد", "لا يريدونك ان تعرف", "مخطط خفي", "مخطط سري", "سري للغايه", "سري"] },
+      { cat: "hedge", sub: "", items: ["ربما", "يحتمل", "من المحتمل", "يبدو", "غير مؤكد", "لم يتم التاكد", "لم يتاكد", "لم تؤكد", "لم تتاكد", "لم يصدر تاكيد", "حتى الان لم", "نفى", "نفت", "ينفي", "وفقا", "بحسب", "استنادا", "تشير الارقام", "لم تتضح", "غير واضح"] }
+    ];
+    const ENTRIES = [];
+    GROUPS.forEach((g) => g.items.forEach((p) => {
+      const t = norm(p).split(" ");
+      ENTRIES.push({ cat: g.cat, sub: g.sub, t: t, len: t.length });
+    }));
+    ENTRIES.sort((a, b) => b.len - a.len);
+
+    const ATTR = mkSet(["قال", "قالت", "يقول", "تقول", "اعلن", "اعلنت", "يعلن", "تعلن", "صرح", "صرحت", "افاد", "افادت", "اوضح", "اوضحت", "اكد", "اكدت", "ذكر", "ذكرت", "اشار", "اشارت", "بحسب", "وفقا", "نفى", "نفت", "اضاف", "اضافت", "كشف", "كشفت"]);
+    const ORG = mkSet(["وزاره", "هيئه", "منظمه", "شركه", "جامعه", "مؤسسه", "بنك", "مجلس", "وكاله", "حكومه", "نقابه", "الجيش", "الشرطه", "مستشفى", "دائره", "مديريه", "رئاسه", "مركز", "اتحاد", "جمعيه", "محكمه", "نيابه", "لجنه", "بلديه", "امانه", "الامم", "البرلمان", "الخارجيه", "الداخليه", "الدفاع", "ديوان", "نادي", "صحيفه", "قناه", "موقع"]);
+    const PERSON = mkSet(["الدكتور", "دكتور", "الدكتوره", "د", "الرئيس", "رئيس", "الوزير", "وزير", "المدير", "مدير", "الناطق", "المتحدث", "الشيخ", "الملك", "الامير", "السيد", "الاستاذ", "المهندس", "النائب", "القائد", "الجنرال", "السفير", "الكابتن", "البروفيسور"]);
+    const PLACES = mkSet(["الاردن", "عمان", "اربد", "الزرقاء", "العقبه", "فلسطين", "غزه", "القدس", "رام الله", "مصر", "القاهره", "السعوديه", "الرياض", "جده", "الامارات", "دبي", "ابوظبي", "قطر", "الدوحه", "الكويت", "البحرين", "لبنان", "بيروت", "سوريا", "دمشق", "العراق", "بغداد", "اليمن", "ليبيا", "تونس", "الجزائر", "المغرب", "الرباط", "السودان", "تركيا", "ايران", "امريكا", "الولايات المتحده", "روسيا", "اوكرانيا", "الصين", "اوروبا", "بريطانيا", "فرنسا", "المانيا", "اسرائيل", "الهند", "اليابان", "واشنطن", "لندن", "باريس", "موسكو", "بكين"]);
+
+    const NUMRE = /[\d\u0660-\u0669]+(?:[.,٫][\d\u0660-\u0669]+)?(?:\s*(?:%|٪|مليون|ألف|الف|مليار|دينار|دولار|يورو|شخص|قتيل|مصاب|بالمئة|بالمائة|طن|كم|شهيد|جريح|ضحية|مواطن|جرعة|حالة|وفاة))?/g;
+    const MONTHS = "يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|كانون\\s+(?:الأول|الاول|الثاني)|شباط|آذار|اذار|نيسان|أيار|ايار|حزيران|تموز|آب|تشرين\\s+(?:الأول|الاول|الثاني)";
+    const DATERE = new RegExp("[\\d\\u0660-\\u0669]{1,2}\\s+(?:" + MONTHS + ")(?![\\u0621-\\u064A])(?:\\s+[\\d\\u0660-\\u0669]{4})?|[\\d]{1,4}[\\/\\-.][\\d]{1,2}[\\/\\-.][\\d]{1,4}", "g");
+    const LINKRE = /https?:\/\/\S+|www\.\S+/gi;
+    const SUGGEST_FIRST = ["urgency", "sensational", "vague", "certainty", "share", "conspiracy", "emotion"];
+
+    /* ============ 3) Analyzer ============ */
+    function matchLexicon(words, F) {
+      const marks = new Array(words.length).fill(null);
+      const found = [];
+      for (let i = 0; i < words.length; i++) {
+        if (marks[i]) continue;
+        for (const e of ENTRIES) {
+          if (i + e.len > words.length) continue;
+          let ok = true;
+          for (let k = 0; k < e.len; k++) {
+            if (marks[i + k] || !F[i + k].has(e.t[k])) { ok = false; break; }
+          }
+          if (ok) {
+            const m = { cat: e.cat, sub: e.sub, phrase: words.slice(i, i + e.len).map((x) => x.t).join(" "), start: i, end: i + e.len };
+            for (let k = 0; k < e.len; k++) marks[i + k] = m;
+            found.push(m);
+            break;
+          }
+        }
+      }
+      return { marks: marks, found: found };
+    }
+
+    function findEntities(words, F, marks) {
+      const ents = [];
+      const used = new Array(words.length).fill(false);
+      const isVerb = (i) => inSet(F[i], ATTR);
+      function follow(i, max, needAl, orgMode) {
+        let j = i + 1, c = 0;
+        while (j < words.length && c < max) {
+          const n = words[j].n;
+          if (STOP.has(n) || isVerb(j) || /^\d+$/.test(n) || n.length < 2) break;
+          if (marks[j] && marks[j].cat !== "hedge") break;
+          if (c >= 1 && needAl && !n.startsWith("ال")) break;
+          if (c === 0 && orgMode && !n.startsWith("ال") && /^[يتن]/.test(n) && n.length >= 4 && !inSet(F[j], PLACES)) break;
+          j++; c++;
+        }
+        return j;
+      }
+      for (let i = 0; i < words.length; i++) {
+        if (used[i]) continue;
+        let e = null;
+        if (inSet(F[i], ORG)) {
+          const j = follow(i, 2, true, true);
+          if (j > i + 1) e = { type: "org", start: i, end: j };
+        } else if (inSet(F[i], PERSON)) {
+          const j = follow(i, 3, false, false);
+          if (j > i + 1) e = { type: "person", start: i, end: j };
+        } else if (inSet(F[i], PLACES)) {
+          e = { type: "place", start: i, end: i + 1 };
+        }
+        if (e) {
+          e.text = words.slice(e.start, e.end).map((x) => x.t.replace(DIAC, "")).join(" ");
+          ents.push(e);
+          for (let k = e.start; k < e.end; k++) used[k] = true;
+        }
+      }
+      return ents;
+    }
+
+    function analyze(text) {
+      const tokens = tokenize(text);
+      const words = tokens.filter((t) => t.word);
+      const F = words.map((w) => forms(w.n));
+      const wordCount = words.length;
+
+      const lex = matchLexicon(words, F);
+      const marks = lex.marks, found = lex.found;
+      const ents = findEntities(words, F, marks);
+
+      // Source attribution: an attribution verb near a named organization or person
+      let sourceCount = 0;
+      const solid = ents.filter((e) => e.type !== "place");
+      for (let i = 0; i < words.length; i++) {
+        if (!inSet(F[i], ATTR)) continue;
+        if (marks[i] && ["vague", "sensational", "certainty"].indexOf(marks[i].cat) >= 0) continue;
+        let ok = solid.some((e) => e.start > i && e.start <= i + 5) || solid.some((e) => e.end <= i && e.end >= i - 1);
+        if (ok) {
+          sourceCount++;
+          if (!marks[i]) {
+            const m = { cat: "source", sub: "", phrase: words[i].t, start: i, end: i + 1 };
+            marks[i] = m; found.push(m);
+          }
+        }
+      }
+
+      const cnt = (cat) => found.filter((m) => m.cat === cat).length;
+      const U = cnt("urgency"), Sh = cnt("share"), Se = cnt("sensational"), C = cnt("certainty"), V = cnt("vague"),
+            E = cnt("emotion"), K = cnt("conspiracy"), H = cnt("hedge");
+      const fear = found.filter((m) => m.sub === "fear").length, anger = found.filter((m) => m.sub === "anger").length;
+
+      const excl = (text.match(/!/g) || []).length;
+      const repeated = (text.match(/[!؟?]{2,}/g) || []).length;
+      const emoji = (text.match(/\p{Extended_Pictographic}/gu) || []).length;
+      const elong = words.filter((w) => /(.)\1{2,}/u.test(w.n) && !/^\d+$/.test(w.n)).length;
+      const links = text.match(LINKRE) || [];
+      const quotes = Math.floor((text.match(/[«»"“”]/g) || []).length / 2);
+      const hashtags = (text.match(/#[\p{L}\p{N}_]+/gu) || []).length;
+      const hundred = /(?:100|١٠٠)\s*(?:%|٪|بالمئ)/.test(text);
+      const numbers = text.match(NUMRE) || [];
+      const dates = text.match(DATERE) || [];
+
+      const dims = [
+        { key: "urgency", label: "استعجال", v: clamp(U * 22 + Sh * 28 + Math.min(excl, 5) * 3) },
+        { key: "sens", label: "تهويل", v: clamp(Se * 30 + elong * 10) },
+        { key: "cert", label: "جزم مطلق", v: clamp(C * 30 + (hundred ? 30 : 0)) },
+        { key: "src", label: "غموض المصدر", v: clamp(V * 30 + (sourceCount === 0 && wordCount >= 12 ? 35 : 0) + (links.length ? 0 : 8) - sourceCount * 15) },
+        { key: "emo", label: "انفعال وتآمر", v: clamp(E * 14 + K * 22 + Math.min(excl, 6) * 3) },
+        { key: "style", label: "أسلوب الكتابة", v: clamp(excl * 7 + repeated * 18 + emoji * 6 + elong * 14) }
+      ].map((d) => { d.v = Math.round(d.v); return d; });
+      const byKey = {}; dims.forEach((d) => (byKey[d.key] = d.v));
+      const wavg = 0.2 * byKey.urgency + 0.2 * byKey.sens + 0.15 * byKey.cert + 0.22 * byKey.src + 0.13 * byKey.emo + 0.1 * byKey.style;
+      const maxDim = Math.max.apply(null, dims.map((d) => d.v));
+      const credit = Math.min(15, H * 3 + sourceCount * 4 + (dates.length ? 2 : 0) + (quotes ? 2 : 0));
+      const score = Math.round(clamp(0.65 * wavg + 0.45 * maxDim - credit));
+
+      // Sentences
+      const sentMap = new Map();
+      tokens.forEach((t) => {
+        if (!sentMap.has(t.s)) sentMap.set(t.s, { id: t.s, text: "", raw: 0, words: 0 });
+        const s = sentMap.get(t.s); s.text += t.t; if (t.word) s.words++;
+      });
+      const sentences = Array.from(sentMap.values()).filter((s) => s.words > 0);
+      const W = { urgency: 2, share: 2, sensational: 3, certainty: 2, vague: 2, emotion: 1.5, conspiracy: 2, hedge: -1, source: -1.5 };
+      words.forEach((w, i) => {
+        const m = marks[i];
+        if (m && m.start === i && sentMap.has(w.s)) sentMap.get(w.s).raw += W[m.cat] || 0;
+      });
+      sentences.forEach((s) => {
+        s.text = s.text.trim();
+        s.raw += (s.text.match(/!/g) || []).length * 1.5;
+        s.risk = Math.round(clamp(s.raw * 18));
+        s.nums = (s.text.match(NUMRE) || []).length;
+        s.dates = (s.text.match(DATERE) || []).length;
+      });
+      const entSent = (s) => ents.filter((e) => words[e.start].s === s.id);
+      const vagueSent = (s) => found.filter((m) => m.cat === "vague" && words[m.start].s === s.id).length;
+      const claims = sentences.map((s) => {
+        const es = entSent(s), vs = vagueSent(s);
+        const q = /[?؟]\s*$/.test(s.text);
+        const score = s.nums * 2 + es.length + vs * 2 + s.dates * 1.5;
+        return { s: s, es: es, vs: vs, q: q, score: score };
+      }).filter((c) => !c.q && c.score >= 2 && c.s.words >= 5).sort((a, b) => b.score - a.score).slice(0, 4);
+
+      // Keywords
+      const stemMap = new Map();
+      const contentWords = [];
+      words.forEach((w) => {
+        if (STOP.has(w.n) || w.n.length < 3 || /^\d+$/.test(w.n)) { contentWords.push(null); return; }
+        const stem = lightStem(w.n);
+        contentWords.push(stem);
+        const surface = w.t.replace(DIAC, "").replace(/^ال(?=.{3,})/, "");
+        if (!stemMap.has(stem)) stemMap.set(stem, { count: 0, forms: new Map() });
+        const o = stemMap.get(stem); o.count++; o.forms.set(surface, (o.forms.get(surface) || 0) + 1);
+      });
+      const keywords = Array.from(stemMap.entries()).map(([stem, o]) => {
+        let best = "", bc = 0; o.forms.forEach((c, f) => { if (c > bc) { bc = c; best = f; } });
+        return { stem: stem, text: best, count: o.count };
+      }).sort((a, b) => b.count - a.count || b.text.length - a.text.length).slice(0, 8);
+      const bi = new Map();
+      for (let i = 0; i < words.length - 1; i++) {
+        if (contentWords[i] && contentWords[i + 1] && words[i].s === words[i + 1].s) {
+          const k = contentWords[i] + " " + contentWords[i + 1];
+          const surf = words[i].t.replace(DIAC, "") + " " + words[i + 1].t.replace(DIAC, "");
+          const o = bi.get(k) || { count: 0, text: surf }; o.count++; bi.set(k, o);
+        }
+      }
+      const bigrams = Array.from(bi.values()).filter((b) => b.count >= 2).sort((a, b) => b.count - a.count).slice(0, 5);
+
+      const uniqueForms = new Set(words.map((w) => w.n)).size;
+      const stopRemoved = words.filter((w) => STOP.has(w.n)).length;
+      const stemsUnique = new Set(words.filter((w) => !STOP.has(w.n)).map((w) => lightStem(w.n))).size;
+
+      return {
+        text: text, tokens: tokens, words: words, marks: marks, found: found, ents: ents, sentences: sentences, claims: claims,
+        keywords: keywords, bigrams: bigrams, dims: dims, score: score, wordCount: wordCount,
+        counts: { U: U, Sh: Sh, Se: Se, C: C, V: V, E: E, K: K, H: H, fear: fear, anger: anger, source: sourceCount },
+        metrics: { excl: excl, repeated: repeated, emoji: emoji, elong: elong, links: links.length, quotes: quotes, hashtags: hashtags },
+        numbers: numbers, dates: dates, links: links,
+        internals: {
+          diacritics: text.length - text.replace(DIAC, "").length,
+          normalized: norm(text).replace(/\s+/g, " ").slice(0, 110),
+          tokens: wordCount, sentences: sentences.length, stopRemoved: stopRemoved,
+          uniqueForms: uniqueForms, stemsUnique: stemsUnique,
+          matched: found.filter((m) => m.cat !== "source").length
+        },
+        lexDiv: wordCount ? Math.round((uniqueForms / wordCount) * 100) : 0
+      };
+    }
+
+    /* ============ 4) Rendering ============ */
+    function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+    function fill(id, nodes) { const box = $(id); box.replaceChildren(); (Array.isArray(nodes) ? nodes : [nodes]).forEach((n) => n && box.appendChild(n)); }
+    function emptyNote(t) { return el("span", "muted", t); }
+
+    function radarSvg(dims) {
+      const cx = 150, cy = 135, R = 88, n = dims.length;
+      const pt = (i, r) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+      const f = (v) => v.toFixed(1);
+      let s = '<svg viewBox="0 0 300 270" role="img" aria-label="رسم راداري للأبعاد اللغوية">';
+      [0.25, 0.5, 0.75, 1].forEach((k) => {
+        s += '<polygon class="rg" points="' + dims.map((_, i) => pt(i, R * k).map(f).join(",")).join(" ") + '"/>';
+      });
+      dims.forEach((d, i) => { const p = pt(i, R); s += '<line class="ra" x1="' + cx + '" y1="' + cy + '" x2="' + f(p[0]) + '" y2="' + f(p[1]) + '"/>'; });
+      s += '<polygon class="rp" points="' + dims.map((d, i) => pt(i, R * Math.max(0.03, d.v / 100)).map(f).join(",")).join(" ") + '"/>';
+      dims.forEach((d, i) => {
+        const p = pt(i, R + 24);
+        s += '<text class="rl" x="' + f(p[0]) + '" y="' + f(p[1]) + '" text-anchor="middle">' + d.label + '</text>';
+        s += '<text class="rv" x="' + f(p[0]) + '" y="' + f(p[1] + 13) + '" text-anchor="middle">' + d.v + '</text>';
+      });
+      return s + "</svg>";
+    }
+
+    function renderHighlight(r) {
+      const hl = $("hl");
+      hl.replaceChildren();
+      hl.className = "hl";
+      const entIdx = new Array(r.words.length).fill(false);
+      r.ents.forEach((e) => { for (let k = e.start; k < e.end; k++) entIdx[k] = true; });
+      const frag = document.createDocumentFragment();
+      const addTok = (parent, tk) => {
+        if (tk.word && entIdx[tk.wi]) { parent.appendChild(el("span", "ent", tk.t)); }
+        else parent.appendChild(document.createTextNode(tk.t));
+      };
+      const T = r.tokens;
+      let i = 0;
+      while (i < T.length) {
+        const tk = T[i];
+        const m = tk.word ? r.marks[tk.wi] : null;
+        if (m && tk.wi === m.start) {
+          const info = CATINFO[m.cat];
+          const mk = el("mark", "m-" + m.cat);
+          mk.title = info.label + (info.tip ? " — " + info.tip : "");
+          let j = i;
+          while (j < T.length) { addTok(mk, T[j]); if (T[j].word && T[j].wi === m.end - 1) break; j++; }
+          frag.appendChild(mk);
+          i = j + 1;
+        } else { addTok(frag, tk); i++; }
+      }
+      hl.appendChild(frag);
+
+      const legend = $("legend"); legend.replaceChildren();
+      Object.keys(CATINFO).forEach((cat) => {
+        const n = r.found.filter((m) => m.cat === cat).length;
+        if (!n) return;
+        const b = el("button", "chip"); b.type = "button"; b.setAttribute("aria-pressed", "true");
+        b.style.setProperty("--c", CATINFO[cat].color);
+        b.appendChild(el("i")); b.appendChild(document.createTextNode(CATINFO[cat].label + " "));
+        b.appendChild(el("em", "", "(" + n + ")"));
+        b.addEventListener("click", () => {
+          const on = b.getAttribute("aria-pressed") === "true";
+          b.setAttribute("aria-pressed", String(!on));
+          hl.classList.toggle("off-" + cat, on);
+        });
+        legend.appendChild(b);
+      });
+      if (!legend.children.length) legend.appendChild(emptyNote("لم تُرصد عبارات لافتة في هذا النص."));
+    }
+
+    function verdictFor(score) {
+      if (score < 25) return { text: "إشارات منخفضة", cls: "low" };
+      if (score < 55) return { text: "إشارات متوسطة", cls: "" };
+      return { text: "إشارات مرتفعة", cls: "high" };
+    }
+
+    function summaryFor(r) {
+      const top = r.dims.slice().sort((a, b) => b.v - a.v).filter((d) => d.v >= 25).slice(0, 2).map((d) => d.label);
+      if (!top.length) return "لم تظهر أنماط لغوية لافتة. هذا لا يعني أن الخبر صحيح؛ فما زال التحقق من المصدر ضروريًا.";
+      const pos = r.counts.source ? " وفي المقابل يوجد إسناد إلى جهة أو شخص محدد (" + r.counts.source + ")." : ".";
+      return "أبرز ما لفت الانتباه: " + top.join(" و") + pos;
+    }
+
+    function renderAll(r) {
+      $("scoreValue").textContent = r.score;
+      const v = verdictFor(r.score);
+      const ve = $("verdict"); ve.textContent = v.text; ve.className = "verdict " + v.cls;
+      const meter = $("scoreMeter"); meter.setAttribute("aria-valuenow", String(r.score));
+      $("meterFill").style.width = "0";
+      requestAnimationFrame(() => requestAnimationFrame(() => { $("meterFill").style.width = r.score + "%"; }));
+      $("summaryText").textContent = summaryFor(r);
+      const rel = r.wordCount < 20 ? "محدودة" : r.wordCount < 60 ? "متوسطة" : "جيدة";
+      $("reliab").textContent = "موثوقية القراءة: " + rel + " (" + r.wordCount + " كلمة)";
+      $("radar").innerHTML = radarSvg(r.dims);
+
+      renderHighlight(r);
+
+      // Top risky sentences
+      const topS = r.sentences.filter((s) => s.risk > 0).sort((a, b) => b.risk - a.risk).slice(0, 3);
+      fill("topSentences", topS.length ? topS.map((s) => {
+        const li = el("li"); li.appendChild(el("div", "", s.text));
+        const bar = el("div", "sent-bar"); const sp = el("span"); sp.style.width = s.risk + "%"; bar.appendChild(sp); li.appendChild(bar);
+        return li;
+      }) : emptyNote("لا توجد جمل تجمّعت فيها إشارات واضحة."));
+
+      // Tone bars
+      const mk = (label, val, good) => {
+        const row = el("div", "bar-row" + (good ? " good" : ""));
+        const top = el("div", "top"); top.appendChild(el("span", "", label)); top.appendChild(el("span", "", String(val)));
+        const tr = el("div", "track"); const f = el("div", "fill"); f.style.width = Math.min(100, val * 25) + "%"; tr.appendChild(f);
+        row.appendChild(top); row.appendChild(tr); return row;
+      };
+      fill("tone", [mk("خوف وتهويل عاطفي", r.counts.fear), mk("غضب وتحريض", r.counts.anger), mk("نزعة تآمرية", r.counts.K), mk("حذر لغوي وإسناد (إيجابي)", r.counts.H + r.counts.source, true)]);
+
+      // Keywords and bigrams
+      fill("keywords", r.keywords.length ? r.keywords.map((k) => { const t = el("span", "tag", k.text); t.appendChild(el("small", "", "×" + k.count)); return t; }) : emptyNote("النص قصير جدًا لاستخراج كلمات مفتاحية."));
+      fill("bigrams", r.bigrams.length ? r.bigrams.map((b) => { const t = el("span", "tag", b.text); t.appendChild(el("small", "", "×" + b.count)); return t; }) : emptyNote("لا توجد عبارات مكرّرة."));
+
+      // Entities
+      const group = (type) => {
+        const m = new Map();
+        r.ents.filter((e) => e.type === type).forEach((e) => m.set(e.text, (m.get(e.text) || 0) + 1));
+        const nodes = Array.from(m.entries()).slice(0, 8).map(([t, c]) => { const x = el("span", "tag " + (type === "place" ? "place" : type === "org" ? "org" : ""), t); if (c > 1) x.appendChild(el("small", "", "×" + c)); return x; });
+        return nodes.length ? nodes : emptyNote("لم تُرصد.");
+      };
+      fill("entPeople", group("person")); fill("entOrgs", group("org")); fill("entPlaces", group("place"));
+      const nums = r.dates.slice(0, 4).map((d) => el("span", "tag place", "📅 " + d.trim()))
+        .concat(r.numbers.slice(0, 6).map((n) => el("span", "tag", "# " + n.trim())));
+      fill("entNums", nums.length ? nums : emptyNote("لا توجد أرقام أو تواريخ، وهذا بحد ذاته يضعف قابلية الخبر للفحص."));
+
+      // Claims to verify
+      fill("claims", r.claims.length ? r.claims.map((c) => {
+        const box = el("div", "claim"); box.appendChild(el("p", "", c.s.text));
+        const ul = el("ul"); const qs = [];
+        if (c.s.nums) qs.push("ما مصدر الأرقام الواردة؟ وهل تطابق الإحصاءات الرسمية؟");
+        if (c.s.dates) qs.push("هل التاريخ المذكور صحيح؟ وهل الخبر قديم أُعيد تداوله؟");
+        if (c.vs) qs.push("من هو المصدر تحديدًا؟ وهل يمكن الوصول إليه؟");
+        if (c.es.length) qs.push("هل صدر هذا الكلام فعلًا عن «" + c.es[0].text + "»؟ ابحث في موقعه الرسمي.");
+        if (!qs.length) qs.push("هل تؤكد هذه المعلومة مصادر مستقلة أخرى؟");
+        qs.forEach((q) => ul.appendChild(el("li", "", q))); box.appendChild(ul); return box;
+      }) : emptyNote("لم تُرصد ادعاءات محددة قابلة للفحص (لا أرقام ولا جهات ولا مصادر واضحة)."));
+
+      // Rewrite suggestions
+      const seen = new Set(); const sug = [];
+      SUGGEST_FIRST.forEach((cat) => r.found.filter((m) => m.cat === cat).forEach((m) => {
+        const key = cat + m.phrase; if (seen.has(key) || sug.length >= 6) return; seen.add(key); sug.push(m);
+      }));
+      fill("rewrite", sug.length ? sug.map((m) => {
+        const li = el("li", "sug"); const b = el("b", "", "«" + m.phrase + "»");
+        b.style.color = CATINFO[m.cat].color; li.appendChild(b);
+        li.appendChild(el("span", "", CATINFO[m.cat].label + ": " + CATINFO[m.cat].tip)); return li;
+      }) : emptyNote("لا توجد عبارات تحتاج إلى إعادة صياغة. أحسنت!"));
+
+      // Statistics
+      const avgLen = r.sentences.length ? Math.round(r.wordCount / r.sentences.length) : 0;
+      const stats = [["الكلمات", r.wordCount], ["الجمل", r.sentences.length], ["متوسط طول الجملة", avgLen + " كلمة"], ["تنوّع المفردات", r.lexDiv + "%"], ["علامات التعجب", r.metrics.excl], ["الأرقام", r.numbers.length], ["الاقتباسات", r.metrics.quotes], ["الروابط", r.metrics.links], ["الرموز التعبيرية", r.metrics.emoji]];
+      fill("stats", stats.map((s) => { const d = el("div", "stat"); d.appendChild(el("strong", "", String(s[1]))); d.appendChild(el("span", "", s[0])); return d; }));
+
+      // Verification links
+      const q = [];
+      const pe = r.ents.filter((e) => e.type !== "place")[0] || r.ents[0];
+      if (pe) q.push(pe.text);
+      r.keywords.slice(0, pe ? 2 : 3).forEach((k) => q.push(k.text));
+      const query = q.join(" ").trim();
+      $("queryBox").textContent = query ? "استعلام مقترح: " + query : "لا توجد كلمات كافية لبناء استعلام. جرّب نصًا أطول.";
+      const links = $("verifyLinks"); links.replaceChildren();
+      if (query) {
+        const enc = encodeURIComponent;
+        [["بحث عام", "https://www.google.com/search?q=" + enc(query)],
+         ["مواقع تدقيق الأخبار", "https://www.google.com/search?q=" + enc(query + " (site:fatabyyano.net OR site:misbar.com)")],
+         ["أحدث الأخبار عن الموضوع", "https://news.google.com/search?hl=ar&q=" + enc(query)]].forEach(([t, u]) => {
+          const a = el("a", "btn", t + " ↗"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; links.appendChild(a);
+        });
+      }
+
+      // Processing internals
+      const I = r.internals;
+      fill("internals", [
+        "التطبيع: أُزيل " + I.diacritics + " من علامات التشكيل والتطويل، ووُحّدت الألف والياء والتاء المربوطة. مثال: «" + I.normalized + "…»",
+        "التجزئة: " + I.tokens + " كلمة موزّعة على " + I.sentences + " جملة.",
+        "كلمات الوقف: حُذفت " + I.stopRemoved + " كلمة وظيفية (مثل في، من، على) قبل استخراج المفتاحية.",
+        "التجذيع الخفيف: " + I.uniqueForms + " صيغة فريدة اختُزلت إلى " + I.stemsUnique + " جذع تقريبي بعد قصّ السوابق واللواحق (ال، و، ب، ها، هم، ات…).",
+        "مطابقة المعاجم: " + I.matched + " عبارة طابقت سبع فئات أسلوبية، مع قبول الصيغ المتصلة بالسوابق واللواحق.",
+        "الكيانات: " + r.ents.length + " كيان (أشخاص وجهات وأماكن) استُخرجت بقواعد الألقاب وأسماء الجهات ومعجم أماكن، إضافةً إلى الأرقام والتواريخ.",
+        "التقييم: دُمجت ستّة أبعاد بأوزان متفاوتة، ثم خُفّض المؤشر بمقدار الإسناد والحذر اللغوي، فخرج الرقم " + r.score + "."
+      ].map((t) => el("li", "", t)));
+
+      window.__lastReport = r;
+    }
+
+    function reportText(r) {
+      const v = verdictFor(r.score);
+      const L = ["تقرير كاشف الأخبار", "المؤشر اللغوي: " + r.score + "/100 (" + v.text + ")", summaryFor(r), ""];
+      r.dims.forEach((d) => L.push("- " + d.label + ": " + d.v));
+      if (r.keywords.length) L.push("", "الكلمات المفتاحية: " + r.keywords.map((k) => k.text).join("، "));
+      if (r.ents.length) L.push("الكيانات: " + Array.from(new Set(r.ents.map((e) => e.text))).join("، "));
+      L.push("", "تنبيه: هذا التحليل لغوي إرشادي ولا يثبت صحة الخبر أو كذبه.");
+      return L.join("\n");
+    }
+
+    /* ============ 5) Interaction ============ */
+    const SAMPLES = {
+      viral: "عاجل!! لن تصدق ما حدث اليوم! مصادر تؤكد أن هذا القرار الخطير سيغيّر حياة الجميع، والحقيقة المخفية التي لا يريدونك أن تعرفها ستنكشف قريبًا. انشر الخبر فورًا قبل حذفه ليصل للجميع!",
+      vague: "يقال إن مصادر مطلعة كشفت عن مخطط سري وراء ارتفاع الأسعار، ويؤكد خبراء أن الوضع كارثي وأن الجميع سيتضرر قريبًا. دراسة حديثة أثبتت ذلك بلا شك، فلا تصدقوا ما يقوله الإعلام الرسمي!!",
+      neutral: "أعلنت بلدية المدينة في بيان رسمي أن أعمال صيانة الطرق الرئيسية ستبدأ في 14 كانون الأول 2026 وتستمر نحو ثلاثة أسابيع. وقال المتحدث باسم البلدية سامر الحداد إن الأعمال ستشمل 12 شارعًا في وسط المدينة، مشيرًا إلى أن حركة السير ستُحوَّل إلى مسارات بديلة. ولم تصدر البلدية حتى الآن جدولًا نهائيًا للمناطق الشرقية، وبحسب البيان ستُنشر الخريطة الكاملة على موقعها الرسمي https://example.org/roads"
+    };
+    const input = $("newsText"), btn = $("analyzeButton"), err = $("errorMsg");
+    const updateCount = () => { $("charCount").textContent = input.value.length + " / 5000"; };
+    function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 1800); }
+
+    async function runPipeline() {
+      const items = Array.from(document.querySelectorAll("#pipe li"));
+      items.forEach((x) => (x.className = ""));
+      if (reduce) { items.forEach((x) => x.classList.add("done")); return; }
+      for (const x of items) { x.classList.add("active"); await sleep(120); x.classList.remove("active"); x.classList.add("done"); }
+    }
+
+    async function run() {
+      const text = input.value.trim();
+      err.textContent = "";
+      if (text.length < 25) { err.textContent = "أدخل نصًا أطول قليلًا (25 حرفًا على الأقل) ليتمكن كاشف الأخبار من تحليله."; input.focus(); return; }
+      btn.disabled = true; btn.setAttribute("aria-busy", "true");
+      await runPipeline();
+      try {
+        const r = analyze(text);
+        renderAll(r);
+        $("results").hidden = false;
+        $("results").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      } catch (e) {
+        err.textContent = "حدث خطأ غير متوقع أثناء التحليل. جرّب نصًا آخر.";
+        console.error(e);
+      }
+      btn.disabled = false; btn.removeAttribute("aria-busy");
+    }
+
+    input.addEventListener("input", updateCount);
+    btn.addEventListener("click", run);
+    document.querySelectorAll("[data-sample]").forEach((b) => b.addEventListener("click", () => { input.value = SAMPLES[b.dataset.sample]; updateCount(); err.textContent = ""; input.focus(); }));
+    $("clearButton").addEventListener("click", () => {
+      input.value = ""; updateCount(); err.textContent = "";
+      $("results").hidden = true;
+      document.querySelectorAll("#pipe li").forEach((x) => (x.className = ""));
+      input.focus();
+    });
+    $("newAnalysis").addEventListener("click", () => { $("analyzer").scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); input.focus(); });
+    $("copyReport").addEventListener("click", () => {
+      if (!window.__lastReport) return;
+      const t = reportText(window.__lastReport);
+      const done = () => toast("تم نسخ التقرير");
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => toast("تعذّر النسخ"));
+      else { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) { toast("تعذّر النسخ"); } ta.remove(); }
+    });
+    input.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") run(); });
+  })();
+  </script>
+</body>
+</html>
